@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIBEN Exam Prep Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+overflow-y:auto; 
+background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+display:flex;
+justify-content:center;
+align-items:flex-start;
+padding:40px 0;
+color:white;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+.container{
+width:95%;
+max-width:900px;
+padding:30px;
+border-radius:25px;
+background: rgba(255,255,255,0.08);
+backdrop-filter: blur(25px);
+border:1px solid rgba(255,255,255,0.2);
+box-shadow:0 25px 50px rgba(0,0,0,0.5);
+animation:fadeIn 1s ease;
+text-align: center;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(30px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+h1{margin-bottom:15px;}
+
+/* Subject Hub */
+.subject-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+gap: 15px;
+margin-bottom: 25px;
+}
+
+.subject-card {
+background: rgba(255, 255, 255, 0.1);
+padding: 15px;
+border-radius: 15px;
+cursor: pointer;
+transition: 0.3s;
+border: 1px solid transparent;
+font-weight: 600;
+}
+
+.subject-card:hover {
+background: rgba(255, 255, 255, 0.25);
+border-color: #00c6ff;
+transform: translateY(-5px);
+}
+
+.subject-card.active {
+background: #00c6ff;
+color: #000;
+}
+
+.timer{
+text-align:right;
+font-weight:600;
+margin-bottom:10px;
+transition:0.3s;
+font-size: 1.2rem;
+}
+
+.progress-container{
+width:100%;
+height:10px;
+background:rgba(255,255,255,0.15);
+border-radius:10px;
+margin-bottom:15px;
+overflow:hidden;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+transition:width 0.4s ease;
+}
+
+.question{margin-bottom:15px; text-align: left; font-size: 1.1rem;}
+
+.options button{
+width:100%;
+margin:8px 0;
+padding:12px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+background:rgba(255,255,255,0.15);
+color:white;
+transition:0.3s;
+opacity:0;
+text-align: left;
+}
+
+.options button:hover{
+background:rgba(255,255,255,0.3);
+transform:scale(1.02);
+}
+
+.left{animation:slideLeft 0.6s forwards;}
+.right{animation:slideRight 0.6s forwards;}
+
+@keyframes slideLeft{
+from{opacity:0;transform:translateX(-50px);}
+to{opacity:1;transform:translateX(0);}
+}
+
+@keyframes slideRight{
+from{opacity:0;transform:translateX(50px);}
+to{opacity:1;transform:translateX(0);}
+}
+
+.hidden{display:none !important;}
+
+.correct{color:#00e676; font-weight: bold;}
+.wrong{color:#ff5252; font-weight: bold;}
+
+button.action{
+margin-top:15px;
+padding:12px 25px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+font-weight:600;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+color:white;
+transition: 0.3s;
+}
+
+button.action:hover{transform:scale(1.05);}
+
+.review-box{
+margin-top:20px;
+padding:15px;
+background:rgba(0,0,0,0.3);
+border-radius:15px;
+max-height:500px;
+overflow-y:auto;
+text-align: left;
+}
+
+.review-item {
+margin-bottom: 20px;
+border-bottom: 1px solid rgba(255,255,255,0.1);
+padding-bottom: 10px;
+}
+
+.exp-text {
+font-size: 0.75rem;
+color: #bbb;
+margin-top: 5px;
+font-style: italic;
+display: none;
+border-left: 2px solid #00c6ff;
+padding-left: 10px;
+}
+
+.why-btn {
+background: none;
+border: 1px solid #00c6ff;
+color: #00c6ff;
+font-size: 0.7rem;
+padding: 2px 8px;
+border-radius: 10px;
+cursor: pointer;
+margin-top: 5px;
+}
+
+@keyframes shakeSad{
+0%{transform:translateX(0);}
+25%{transform:translateX(-8px);}
+50%{transform:translateX(8px);}
+75%{transform:translateX(-8px);}
+100%{transform:translateX(0);}
+}
+
+.sad{animation:shakeSad 0.6s infinite; color:#ff5252;}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="container">
+    <h1>UNIBEN EXAM PREP</h1>
+
+    <div id="setupMode">
+        <p style="margin-bottom: 15px; opacity: 0.8;">Select Course:</p>
+        <div class="subject-grid">
+            <div class="subject-card" onclick="pickSubject('STAT111')">STAT 111</div>
+            <div class="subject-card" onclick="pickSubject('GST111')">GST 111</div>
+            <div class="subject-card" onclick="pickSubject('PHY101')">PHY 101</div>
+            <div class="subject-card" onclick="pickSubject('CHEM101')">CHEM 101</div>
+            <div class="subject-card" onclick="pickSubject('MATH101')">MATH 101</div>
+        </div>
+        
+        <div id="inputGroup" class="hidden">
+            <input type="text" id="studentName" placeholder="Enter Your Name" 
+            style="padding:12px;border-radius:10px;border:none;width:100%;max-width:400px;margin-bottom:15px; text-align: center;">
+            <br>
+            <button class="action" onclick="startQuiz()">Start Examination</button>
+        </div>
+    </div>
+
+    <div id="quizMode" class="hidden">
+        <div class="timer" id="timer">10:00</div>
+        <div id="courseTag" style="text-align: left; font-size: 0.8rem; color: #00c6ff; font-weight: bold;"></div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <div id="resultMode" class="hidden">
+        <div id="resultText"></div>
+        <button class="action" onclick="location.reload()">Take Another Course</button>
+        <button class="action" onclick="showReview()">Review Errors</button>
+        <button class="action" onclick="window.open('https://wa.me/2348079558310')">Message Developer</button>
+        <div class="review-box hidden" id="reviewBox"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+/* PARTICLES */
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+for(let i=0;i<60;i++){
+particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+1,d:Math.random()*0.5+0.2});
+}
+function drawParticles(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="rgba(255,255,255,0.3)";
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fill();
+p.y+=p.d;
+if(p.y>canvas.height){p.y=0; p.x=Math.random()*canvas.width;}
+});
+requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* FULL QUESTION BANK */
+const questionBank = {
+    'STAT111': [
+        {q:`1... A coin is toss once and the trail give only two outcomes success and failure, this is an example of`,o:["Binomial distribution","Meso kurtic distribution","Bernoulli distribution","Karl Pearson Coefficient"],a:2, e:"Bernoulli trials result in exactly two possible outcomes (success/failure)."},
+        {q:`2... The height of 100 athletes in the Olympics games is what type of variable:`,o:["Continuous","Discrete","Nominal","All of the above","None of the above"],a:0, e:"Height is a measurement that can take any value in a range."},
+        {q:`3... The mark obtained by 10 students in a mathematics test as follows:45, 50,50,55,60,65,65,70,75,80 Calculate the mean deviation`,o:["7.45","9.45","9.55","10"],a:2, e:"Calculate the mean (61), find the absolute differences, and average them."},
+        {q:`4 What does kurtosis measure in a frequency distribution?`,o:["The central tendency","The spread of data","The peakedness or flatness","The number of modes"],a:2, e:"Kurtosis refers to the 'pointedness' or 'flatness' of the probability curve."},
+        {q:`4... When mean> median>mean the distribution is said to be...?`,o:["Left symmetric","Right Symmetric","Down symmetric","Symmetric"],a:0, e:"A mean smaller than the median indicates a left-skewed distribution."},
+        {q:`5... The mark obtained by 10 students in a mathematics test as follows:45, 50,50,55,60,65,65,70,75,80 Calculate the 3 quartile of the distribution`,o:["65","70","75","80"],a:2, e:"The 3rd quartile (Q3) represents the 75th percentile of the data."},
+        {q:`6... A test score in math 101 for 15 students are given as 15,13,14,13,11,16,11,12,13,14,11,12,15,14,16 find the inter quartile range`,o:["3","5","11","12"],a:0, e:"IQR = Q3 - Q1. Calculate both positions and subtract their values."},
+        {q:`7... A test score in math 101 for 15 students are given as 15,13,14,13,11,16,11,12,13,14,11,12,15,14,16 find the 25th percentile`,o:["12","15","13","11"],a:0, e:"The 25th percentile is the same as the First Quartile (Q1)."},
+        {q:`8... CSC CR(Davister) is a devoted Christian his marital status is single nd his eye colour is white. This is an example of which variable`,o:["Discrete","Nominal","Continuous","Ordinal"],a:1, e:"Nominal variables describe categories with no specific order (colors, status)."},
+        {q:`9... When a kutic distribution is less than 3 it's said to be`,o:["Meso kurtic","Lepto kurtic","Platy kurtic","None of the above"],a:2, e:"Platykurtic distributions are flatter than the normal distribution (kurtosis < 3)."},
+        {q:`10... This is a type of KURTOSIS with flatter peak`,o:["Meso kurtic","Lepto kurtic","Platy kurtic","None of the above"],a:2, e:"'Platy' means flat; these curves have a low peak."},
+        {q:`11 in bernoulli distribution if the possibility of passing an exam is 0.7 then what is the possibility of failing`,o:["0.14","0.49","0.3","1"],a:2, e:"P(Fail) = 1 - P(Pass) = 1 - 0.7 = 0.3."},
+        {q:`12... The height of all the academic coordinators in faculty of computing is what type of variable:`,o:["Continuous","Discrete","Nominal","All of the above","None of the above"],a:0, e:"Physical measurements like height are always continuous variables."},
+        {q:`13... Find the coefficient of skewness of the data set. 10,20,30,40,50,60. [Frequency data given]`,o:["1","0","-0.5","None of the above"],a:1, e:"If the distribution is symmetric around the center, skewness is zero."},
+        {q:`14... The interpretation of question 13 is`,o:["Perfect symmetry","Approximate symmetry","Moderate asymmetry","High asymmetry"],a:0, e:"A skewness of 0 indicates perfect symmetry."},
+        {q:`15... When a single Item price is compared over two periods,libering current period nd the other base period this type of index is called`,o:["Weighted Index","Unweighted index","Composite index","Simple index"],a:3, e:"A simple index measures change for a single commodity over time."},
+        {q:`16... Which of the following is used in economics to track inflation,cost of living and production`,o:["Aggregate index","Proportion","Rates","Index"],a:3, e:"Index numbers are the standard tools for tracking economic shifts."},
+        {q:`17 ... Is a specific and counted number that cannot be divided into fractions is...`,o:["Decrete","Continuous","Quantitative","Qualitative"],a:0, e:"Discrete variables represent distinct, countable whole numbers."},
+        {q:`18... The number of students in faculty of computer can also be classified under`,o:["Nominal","Continuous","Ordinal","Decrete"],a:3, e:"Student count is a discrete (countable) variable."},
+        {q:`19... Calculate Laspeyres price index [Sugar/Garri Data]`,o:["122.12","120.21","121.08","121.80"],a:3, e:"Apply the Laspeyres formula: (Σ P1Q0 / Σ P0Q0) * 100."},
+        {q:`20... Find the Harmonic mean if the value 10,25,5 and 30`,o:["12.04","11.74","10.04","10.74"],a:3, e:"Harmonic Mean = n / Σ(1/x)."},
+        {q:`21... Which of the following is used to track inflation,cost of living and production`,o:["Rate","Proportion","Index","Cos of inflation"],a:2, e:"Index numbers are specifically used for tracking inflation and costs."},
+        {q:`22... If the Q1 of a data set is 72 and the Q3 is 80 find the 25th percentile`,o:["27","8","80","72"],a:3, e:"The 25th percentile is by definition the First Quartile (Q1)."},
+        {q:`23... Find the geometric mean of the values is 10,25,5 and 30`,o:["10.5","13.92","12.29","11.11"],a:1, e:"Geometric Mean is the nth root of the product of the values."},
+        {q:`24... In statistics: a population is`,o:["A small part of a sample","The number of classes in a distribution","The complete set of items under study","The numerical average of a sample"],a:2, e:"A population is the entire group being studied, not just a portion."},
+        {q:`25... If a particular class has no lower or upper class limit, it is called:`,o:["Open class","Close class","Open and close","None of the above","All of the above"],a:0, e:"Open-ended classes lack either a lower or upper bound."}
+    ],
+    'GST111': [
+        {q:`The Dewey Decimal Classification system divides knowledge into how many main classes?`, o:["5","10","100","20"], a:1, e:"DDC uses 10 main categories from 000 to 900."},
+        {q:`A collection of maps bound together in a book is called:`, o:["Catalogue","Atlas","Glossary","Gazetteer"], a:1, e:"An atlas is a specific reference book for maps."},
+        {q:`Which of these is a productive skill in communication?`, o:["Listening","Reading","Speaking","Viewing"], a:2, e:"Speaking and Writing are productive; Listening and Reading are receptive."},
+        {q:`Listening that is done for enjoyment is called:`, o:["Critical listening","Appreciative listening","Therapeutic listening","Informative"], a:1, e:"Appreciative listening is for pleasure (music, stories)."},
+        {q:`A list of books and articles used in research is called a:`, o:["Bibliography","Appendix","Index","Preface"], a:0, e:"Bibliography lists all sources consulted or cited."},
+        {q:`The 'P' in the SQ3R study method stands for:`, o:["Preview","Prepare","Postpone","Practice"], a:0, e:"The steps are Survey, Question, Read, Recite, Review."},
+        {q:`Plagiarism is:`, o:["Summarizing","Citing sources","Stealing another's ideas/work","Paraphrasing"], a:2, e:"It is the act of using someone else's work without proper credit."},
+        {q:`A library owned by a university is a/an:`, o:["Public library","National library","Special library","Academic library"], a:3, e:"Academic libraries serve institutions of higher learning."},
+        {q:`Encyclopedias provide:`, o:["Word meanings only","Brief summaries of many topics","Only map data","Daily news"], a:1, e:"Encyclopedias are for general background information."},
+        {q:`Listening to evaluate a message for truth or logic is:`, o:["Critical listening","Passive listening","Appreciative","Empathetic"], a:0, e:"Critical listening involves analysis and evaluation."}
+    ],
+    'PHY101': [
+        {q:`Which of the following is a fundamental quantity?`, o:["Force","Velocity","Mass","Acceleration"], a:2, e:"Mass, Length, and Time are fundamental S.I units."},
+        {q:`The dimension of Force is:`, o:["MLT-1","MLT-2","ML2T-2","MLT"], a:1, e:"F = ma, which is [M] * [LT-2]."},
+        {q:`A vector quantity has:`, o:["Magnitude only","Direction only","Both magnitude and direction","Neither"], a:2, e:"Vectors (like Force) require a direction to be fully defined."},
+        {q:`The S.I unit of Pressure is:`, o:["Newton","Joule","Pascal","Watt"], a:2, e:"Pascal (Pa) is defined as one Newton per square meter."},
+        {q:`If an object is at rest, its velocity is:`, o:["Increasing","Constant","Zero","Maximum"], a:2, e:"No movement means zero velocity."},
+        {q:`Work done is defined as:`, o:["Force x Time","Force x Distance","Mass x Velocity","Power x Time"], a:1, e:"Work is the product of force and displacement."},
+        {q:`The path of a projectile is a:`, o:["Circle","Parabola","Straight line","Hyperbola"], a:1, e:"Gravity causes a projectile to follow a parabolic arc."},
+        {q:`Newton's First Law is also known as the Law of:`, o:["Gravity","Momentum","Inertia","Action"], a:2, e:"Inertia is the tendency of an object to resist changes in motion."},
+        {q:`Energy stored in a compressed spring is:`, o:["Kinetic energy","Chemical energy","Elastic potential energy","Solar energy"], a:2, e:"Work done to compress the spring is stored as elastic potential."},
+        {q:`Which of these is a scalar quantity?`, o:["Displacement","Velocity","Temperature","Weight"], a:2, e:"Temperature has magnitude but no direction."}
+    ],
+    'CHEM101': [
+        {q:`The atomic number of an element is determined by its number of:`, o:["Neutrons","Protons","Electrons","Nucleons"], a:1, e:"Atomic number (Z) is always the number of protons."},
+        {q:`Isotopes are atoms of the same element with different numbers of:`, o:["Protons","Electrons","Neutrons","Positrons"], a:2, e:"Isotopes have the same protons but different mass numbers."},
+        {q:`Which type of bond involves the transfer of electrons?`, o:["Covalent","Ionic","Metallic","Hydrogen"], a:1, e:"Ionic bonding involves losing or gaining electrons."},
+        {q:`The pH of an acidic solution is:`, o:["Above 7","Exactly 7","Below 7","Exactly 14"], a:2, e:"The pH scale ranges from 0 (acidic) to 14 (basic)."},
+        {q:`Avogadro's number is:`, o:["6.02 x 10^22","6.02 x 10^23","1.66 x 10^-24","6.63 x 10^34"], a:1, e:"One mole contains exactly this many particles."},
+        {q:`Reduction is the:`, o:["Loss of electrons","Gain of electrons","Loss of protons","Gain of protons"], a:1, e:"OIL RIG: Oxidation is Loss, Reduction is Gain."},
+        {q:`The vertical columns on the periodic table are called:`, o:["Periods","Groups","Rows","Series"], a:1, e:"Groups contain elements with similar chemical properties."},
+        {q:`The shape of a methane molecule (CH4) is:`, o:["Linear","Bent","Tetrahedral","Pyramidal"], a:2, e:"Carbon forms four symmetric bonds at 109.5 degrees."},
+        {q:`An exothermic reaction:`, o:["Absorbs heat","Releases heat","Has no heat change","Is always cold"], a:1, e:"'Exo' means out; heat leaves the system."},
+        {q:`The gas law relating Volume and Temperature is:`, o:["Boyle's Law","Charles's Law","Gay-Lussac's Law","Dalton's Law"], a:1, e:"V is directly proportional to T (Charles's Law)."}
+    ],
+    'MATH101': [
+        {q:`Find the slope of the line y = 3x + 5.`, o:["5","3","8","1/3"], a:1, e:"In y = mx + c, 'm' is the slope."},
+        {q:`The derivative of sin(x) is:`, o:["-sin(x)","cos(x)","-cos(x)","tan(x)"], a:1, e:"Standard differentiation rule: d/dx(sin x) = cos x."},
+        {q:`Solve for x: 2x - 4 = 10.`, o:["3","5","7","9"], a:2, e:"2x = 14, therefore x = 7."},
+        {q:`A set with no elements is called a:`, o:["Universal set","Subset","Empty set","Power set"], a:2, e:"An empty or null set contains nothing."},
+        {q:`The sum of angles in a triangle is:`, o:["90°","180°","360°","270°"], a:1, e:"In Euclidean geometry, triangle angles always sum to 180."},
+        {q:`log10(1000) is:`, o:["1","2","3","10"], a:2, e:"Because 10 raised to the power of 3 is 1000."},
+        {q:`If f(x) = x², then f'(x) is:`, o:["x","2x","x³","1"], a:1, e:"Power rule: d/dx (x^n) = nx^(n-1)."},
+        {q:`The value of π (pi) is approximately:`, o:["2.14","3.14","4.14","1.14"], a:1, e:"3.14159... is the ratio of circumference to diameter."},
+        {q:`Integration is the reverse of:`, o:["Addition","Multiplication","Differentiation","Logarithms"], a:2, e:"Integrals are anti-derivatives."},
+        {q:`A quadratic equation has the highest power of:`, o:["1","2","3","4"], a:1, e:"Quadratics are degree 2 polynomials."}
+    ]
+};
+
+let currentSubject = "";
+let quiz = [];
+let index=0, score=0, answers=[], time=600, timerInterval;
+
+function pickSubject(sub) {
+    currentSubject = sub;
+    quiz = questionBank[sub];
+    document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('inputGroup').classList.remove('hidden');
+    document.getElementById('courseTag').innerText = "Subject: " + sub;
+}
+
+function startQuiz(){
+    let name=document.getElementById("studentName").value.trim();
+    if(name==="" || !currentSubject){alert("Pick a subject and enter your name!"); return;}
+document.getElementById("setupMode").classList.add("hidden");
+    document.getElementById("quizMode").classList.remove("hidden");
+    startTimer();
+    loadQuestion();
+}
+
+function startTimer(){
+    timerInterval=setInterval(()=>{
+        time--;
+        let min=Math.floor(time/60);
+        let sec=time%60;
+        document.getElementById("timer").innerText=`${min<10?"0":""}${min}:${sec<10?"0":""}${sec}`;
+        if(time<=30) document.getElementById("timer").style.color="red";
+        if(time<=0){clearInterval(timerInterval); finishQuiz();}
+    },1000);
+}
+
+function loadQuestion(){
+    if(index>=quiz.length){finishQuiz(); return;}
+    document.getElementById("progressBar").style.width=((index)/quiz.length)*100+"%";
+    let q=quiz[index];
+    document.getElementById("question").innerText=q.q;
+    let optBox = document.getElementById("options");
+    optBox.innerHTML="";
+    
+    q.o.forEach((opt,i)=>{
+        let btn=document.createElement("button");
+        btn.innerText=opt;
+        btn.classList.add(i%2===0?"left":"right");
+        btn.style.animationDelay=`${i*0.1}s`;
+        btn.onclick=()=>{
+            answers[index]=i;
+            if(i===q.a) score++;
+            index++;
+            loadQuestion();
+        };
+        optBox.appendChild(btn);
+    });
+}
+
+function finishQuiz(){
+    clearInterval(timerInterval);
+    document.getElementById("quizMode").classList.add("hidden");
+    document.getElementById("resultMode").classList.remove("hidden");
+    
+    let name=document.getElementById("studentName").value;
+    let percentage = Math.round((score/quiz.length)*100);
+    let isSad = percentage < 45;
+
+    if(!isSad) confetti({particleCount:150, spread:70});
+
+    document.getElementById("resultText").innerHTML = `
+        <h2 class="${isSad?'sad':''}">${name}, You Scored ${score}/${quiz.length} (${percentage}%)</h2>
+        <h3 style="margin-top:10px;">${isSad ? "Improve and Ace next time! 📚" : "Excellent Performance! Ace those exams! 🎉"}</h3>
+    `;
+}
+
+function showReview(){
+    let rb = document.getElementById("reviewBox");
+    rb.classList.remove("hidden");
+    rb.innerHTML="";
+    quiz.forEach((q, i) => {
+        let isCorrect = answers[i] === q.a;
+        let div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+            <p><strong>${q.q}</strong></p>
+            <p class="${isCorrect?'correct':'wrong'}">Your Choice: ${q.o[answers[i]] || "Skipped"}</p>
+            ${!isCorrect ? `<p class="correct">Correct Answer: ${q.o[q.a]}</p>` : ''}
+            <button class="why-btn" onclick="this.nextElementSibling.style.display='block'">See Why?</button>
+            <div class="exp-text">${q.e}</div>
+        `;
+        rb.appendChild(div);
+    });
+}
+</script>
+</body>
+</html>
